@@ -1,4 +1,12 @@
 
+// main.cpp - Taller 3: Red de articulos de Wikipedia (Grafos, BFS y DFS)
+//
+// Modos de uso:
+//   ./taller3 [matriz|lista|arcos]      <- consulta directa (usa articulos.txt y enlaces.txt)
+//   ./taller3 articulos.txt enlaces.txt consulta [matriz|lista|arcos]
+//   ./taller3 articulos.txt enlaces.txt experimentos [origen11 destino11]
+//   ./taller3 articulos.txt enlaces.txt memoria <matriz|lista|arcos|ninguno>
+
 #include <chrono>
 #include <iomanip>
 #include <iostream>
@@ -198,7 +206,7 @@ int modoExperimentos(const Articulos& arts, const std::string& rutaEnlaces,
         std::cout << "\n";
     }
 
-    
+    // ---- Apoyo para responder las preguntas (no es una tabla pedida)
     std::cout << "\nApoyo: vertices expandidos por cada busqueda\n";
     std::cout << std::left << std::setw(4) << "#" << std::setw(12) << "BFS"
               << std::setw(12) << "DFS" << "\n";
@@ -246,6 +254,7 @@ void uso(const char* prog) {
 }  // namespace
 
 int main(int argc, char* argv[]) {
+    // Uso directo: "./taller3" (o "./taller3 matriz|lista|arcos") carga
     // articulos.txt y enlaces.txt de la carpeta actual y pregunta por consola.
     auto esTipo = [](const std::string& t) {
         return t == "matriz" || t == "lista" || t == "arcos";
@@ -280,37 +289,7 @@ int main(int argc, char* argv[]) {
         return modoConsulta(arts, *g);
     }
     if (modo == "experimentos") {
-        
-        Par par11 = {"Chile", "Isaac_Newton"};
-        if (argc >= 6) par11 = {argv[4], argv[5]};
-        return modoExperimentos(arts, rutaEnlaces, par11);
-    }
-    if (modo == "memoria") {
-        if (argc < 5) {
-            uso(argv[0]);
-            return 1;
-        }
-        return modoMemoria(arts, rutaEnlaces, argv[4]);
-    }
-    uso(argv[0]);
-    return 1;
-}
-    Articulos arts;
-    if (!arts.cargar(rutaArticulos)) {
-        std::cerr << "No se pudo leer " << rutaArticulos << "\n";
-        return 1;
-    }
-
-    if (modo == "consulta") {
-        std::string tipo = argc > 4 ? argv[4] : "lista";
-        auto g = crearGrafo(tipo, arts.cantidad());
-        if (!g || !cargarEnlaces(rutaEnlaces, arts, *g)) {
-            std::cerr << "Representacion invalida o enlaces.txt no se pudo leer\n";
-            return 1;
-        }
-        return modoConsulta(arts, *g);
-    }
-    if (modo == "experimentos") {
+        // Par 11: de libre eleccion. Cambie estos valores por defecto o pase otros por argumento.
         Par par11 = {"Chile", "Isaac_Newton"};
         if (argc >= 6) par11 = {argv[4], argv[5]};
         return modoExperimentos(arts, rutaEnlaces, par11);
