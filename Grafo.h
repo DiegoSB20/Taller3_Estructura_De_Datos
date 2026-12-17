@@ -1,4 +1,5 @@
-/ Grafo.h
+// Grafo.h
+// Articulos (nombre <-> indice) y las tres representaciones del grafo dirigido.
 #pragma once
 
 #include <algorithm>
@@ -8,6 +9,10 @@
 #include <utility>
 #include <vector>
 
+// ---------------------------------------------------------------------------
+// Articulos: guarda los nombres leidos de articulos.txt y los asocia a un
+// indice 0..n-1, que es el numero de vertice que usa el grafo.
+// ---------------------------------------------------------------------------
 class Articulos {
 public:
     bool cargar(const std::string& ruta) {
@@ -18,13 +23,14 @@ public:
             while (!linea.empty() && (linea.back() == '\r' || linea.back() == ' '))
                 linea.pop_back();
             if (linea.empty()) continue;
-            if (indices_.count(linea)) continue; 
+            if (indices_.count(linea)) continue;  // ignora repetidos
             indices_[linea] = static_cast<int>(nombres_.size());
             nombres_.push_back(linea);
         }
         return !nombres_.empty();
     }
 
+    // Devuelve el indice del articulo o -1 si no existe.
     int indice(const std::string& nombre) const {
         auto it = indices_.find(nombre);
         return it == indices_.end() ? -1 : it->second;
@@ -38,15 +44,25 @@ private:
     std::unordered_map<std::string, int> indices_;
 };
 
+// ---------------------------------------------------------------------------
+// Grafo: interfaz comun. La herencia tiene un proposito real: BFS y DFS
+// (clase Buscador) solo dependen de esta interfaz, asi que se escriben una
+// sola vez y funcionan con cualquiera de las tres representaciones.
+// ---------------------------------------------------------------------------
 class Grafo {
 public:
     explicit Grafo(int n) : n_(n) {}
     virtual ~Grafo() = default;
 
+    // Agrega el arco origen -> destino (grafo dirigido).
     virtual void agregarArco(int origen, int destino) = 0;
 
+    // Se llama despues de agregar todos los arcos: ordena y elimina
+    // duplicados para que las tres representaciones entreguen los vecinos
+    // en el mismo orden (indice ascendente) y los resultados sean comparables.
     virtual void finalizar() {}
 
+    // Escribe en 'salida' los vecinos (destinos) de u. Reemplaza su contenido.
     virtual void vecinos(int u, std::vector<int>& salida) const = 0;
 
     virtual long long cantidadArcos() const = 0;
@@ -58,6 +74,9 @@ protected:
     int n_;
 };
 
+// ---------------------------------------------------------------------------
+// Matriz de adyacencia: n*n celdas (1 byte cada una). Vecinos de u = fila u.
+// ---------------------------------------------------------------------------
 class GrafoMatriz : public Grafo {
 public:
     explicit GrafoMatriz(int n)
@@ -86,6 +105,9 @@ private:
     long long m_ = 0;
 };
 
+// ---------------------------------------------------------------------------
+// Lista de adyacencia: para cada vertice, el vector con sus destinos.
+// ---------------------------------------------------------------------------
 class GrafoLista : public Grafo {
 public:
     explicit GrafoLista(int n) : Grafo(n), ady_(n) {}
@@ -103,7 +125,7 @@ public:
     }
 
     void vecinos(int u, std::vector<int>& salida) const override {
-        salida = ady_[u]; 
+        salida = ady_[u];  // copia de los vecinos de u
     }
 
     long long cantidadArcos() const override { return m_; }
@@ -114,6 +136,10 @@ private:
     long long m_ = 0;
 };
 
+// ---------------------------------------------------------------------------
+// Lista de arcos: un solo vector con todos los pares (origen, destino).
+// Para hallar los vecinos de u hay que recorrer TODOS los arcos.
+// ---------------------------------------------------------------------------
 class GrafoArcos : public Grafo {
 public:
     explicit GrafoArcos(int n) : Grafo(n) {}
