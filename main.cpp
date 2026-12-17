@@ -1,3 +1,4 @@
+
 #include <chrono>
 #include <iomanip>
 #include <iostream>
@@ -63,7 +64,7 @@ int modoConsulta(const Articulos& arts, const Grafo& g) {
     Buscador buscador(g);
     std::cout << "Grafo cargado (" << g.nombre() << "): " << g.cantidadNodos()
               << " articulos, " << g.cantidadArcos() << " enlaces.\n"
-              << "Escriba 'salir' (o deje vacio) para terminar.\n\n";
+              << "Para terminar, deje el origen vacio o escriba 'salir'.\n\n";
     std::string origen, destino;
     while (true) {
         std::cout << "Origen:  ";
@@ -197,7 +198,7 @@ int modoExperimentos(const Articulos& arts, const std::string& rutaEnlaces,
         std::cout << "\n";
     }
 
-
+    
     std::cout << "\nApoyo: vertices expandidos por cada busqueda\n";
     std::cout << std::left << std::setw(4) << "#" << std::setw(12) << "BFS"
               << std::setw(12) << "DFS" << "\n";
@@ -236,6 +237,7 @@ int modoMemoria(const Articulos& arts, const std::string& rutaEnlaces,
 
 void uso(const char* prog) {
     std::cerr << "Uso:\n"
+              << "  " << prog << " [matriz|lista|arcos]    (consulta directa con articulos.txt y enlaces.txt)\n"
               << "  " << prog << " articulos.txt enlaces.txt consulta [matriz|lista|arcos]\n"
               << "  " << prog << " articulos.txt enlaces.txt experimentos [origen11 destino11]\n"
               << "  " << prog << " articulos.txt enlaces.txt memoria <matriz|lista|arcos|ninguno>\n";
@@ -244,12 +246,55 @@ void uso(const char* prog) {
 }  // namespace
 
 int main(int argc, char* argv[]) {
-    if (argc < 4) {
+    // articulos.txt y enlaces.txt de la carpeta actual y pregunta por consola.
+    auto esTipo = [](const std::string& t) {
+        return t == "matriz" || t == "lista" || t == "arcos";
+    };
+    std::string rutaArticulos = "articulos.txt", rutaEnlaces = "enlaces.txt";
+    std::string modo = "consulta", tipoDirecto = "lista";
+    if (argc == 1 || (argc == 2 && esTipo(argv[1]))) {
+        if (argc == 2) tipoDirecto = argv[1];
+    } else if (argc >= 4) {
+        rutaArticulos = argv[1];
+        rutaEnlaces = argv[2];
+        modo = argv[3];
+    } else {
         uso(argv[0]);
         return 1;
     }
-    const std::string rutaArticulos = argv[1], rutaEnlaces = argv[2], modo = argv[3];
 
+    Articulos arts;
+    if (!arts.cargar(rutaArticulos)) {
+        std::cerr << "No se pudo leer " << rutaArticulos
+                  << ". Ejecute el programa en la carpeta donde estan articulos.txt y enlaces.txt.\n";
+        return 1;
+    }
+
+    if (modo == "consulta") {
+        std::string tipo = argc > 4 ? argv[4] : tipoDirecto;
+        auto g = crearGrafo(tipo, arts.cantidad());
+        if (!g || !cargarEnlaces(rutaEnlaces, arts, *g)) {
+            std::cerr << "Representacion invalida o enlaces.txt no se pudo leer\n";
+            return 1;
+        }
+        return modoConsulta(arts, *g);
+    }
+    if (modo == "experimentos") {
+        
+        Par par11 = {"Chile", "Isaac_Newton"};
+        if (argc >= 6) par11 = {argv[4], argv[5]};
+        return modoExperimentos(arts, rutaEnlaces, par11);
+    }
+    if (modo == "memoria") {
+        if (argc < 5) {
+            uso(argv[0]);
+            return 1;
+        }
+        return modoMemoria(arts, rutaEnlaces, argv[4]);
+    }
+    uso(argv[0]);
+    return 1;
+}
     Articulos arts;
     if (!arts.cargar(rutaArticulos)) {
         std::cerr << "No se pudo leer " << rutaArticulos << "\n";
