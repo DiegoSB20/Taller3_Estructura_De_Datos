@@ -78,7 +78,12 @@ BFS recorre por niveles y como es un grafo que no tiene peso el primero que lleg
     10  0.0003      0.0003      0.0003      0.0004      0.0004      0.0006      
     11  0.0649      0.0035      0.7298      2.7264      0.1449      36.7522     
 
-
+# Tabla 3: memoria 
+    Ejecución	                Memoria (MB)
+    Sin construir ningún grafo	4,1
+    Solo matriz de adyacencia	24,4
+    Solo lista de adyacencia	4,9
+    Solo lista de arcos	        6,0
 
 
 
