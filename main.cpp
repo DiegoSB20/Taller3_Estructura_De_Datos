@@ -6,8 +6,8 @@
 #include <string>
 #include <vector>
 
-#include "Buscador.h"
-#include "Grafo.h"
+#include "buscador.h"
+#include "grafo.h"
 
 namespace {
 
